@@ -1001,6 +1001,183 @@
       stroke-linejoin: round;
     }
 
+    /* =========================================================================
+       Frog Drawing Pad (#drawPadModal)
+       ========================================================================= */
+    body.drawing-active #hearthPartyHud {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    #drawPadModal {
+      z-index: 40;
+    }
+
+    .draw-pad-panel {
+      width: min(880px, 96vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.48s var(--ease-spring);
+    }
+
+    #drawPadModal.open .draw-pad-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .draw-pad-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .draw-tool-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 248, 232, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.24s var(--ease-apple);
+    }
+
+    .draw-tool-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .draw-tool-btn.active {
+      background: linear-gradient(135deg, #f8ce46 0%, #ec9e38 100%);
+      color: #1d1d1f;
+      box-shadow: 0 4px 14px rgba(236, 158, 56, 0.42);
+    }
+
+    .draw-tool-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .draw-size-dot {
+      display: block;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .draw-pad-sep {
+      width: 1px;
+      height: 20px;
+      margin: 0 4px;
+      background: rgba(255, 245, 220, 0.16);
+    }
+
+    .draw-pad-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle, rgba(255, 248, 232, 0.13) 1px, transparent 1.5px) 0 0 / 22px 22px,
+        rgba(6, 8, 14, 0.62);
+      border: 1px solid rgba(255, 250, 240, 0.12);
+    }
+
+    #drawPadCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .draw-pad-footer {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .draw-pad-hint {
+      color: rgba(255, 248, 232, 0.5);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    #drawAssembleBtn {
+      height: 40px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f8ce46 0%, #ec9e38 100%);
+      color: #1d1d1f;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(236, 158, 56, 0.45);
+      transition: transform 0.24s var(--ease-apple), opacity 0.24s ease;
+    }
+
+    #drawAssembleBtn:hover {
+      transform: scale(1.04);
+    }
+
+    #drawAssembleBtn:active {
+      transform: scale(0.97);
+    }
+
+    #drawAssembleBtn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    #drawAssembleBtn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 460px) {
+      .draw-pad-hint {
+        display: none;
+      }
+      .draw-tool-btn {
+        width: 31px;
+        height: 31px;
+      }
+    }
+
     .glaze-pebble {
       width: 19px;
       height: 19px;
@@ -1788,6 +1965,37 @@
     </button>
   </div>
 
+  <!-- Frog Drawing Pad: scribble or drop shapes, press Assemble and the frogs build it in 3D -->
+  <div id="drawPadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Frog Drawing Pad">
+    <div class="draw-pad-panel">
+      <div class="draw-pad-toolbar">
+        <button type="button" class="draw-tool-btn active" data-tool="pen" aria-label="Pen" data-tip="自由涂鸦 · Pen"><svg viewBox="0 0 24 24"><path d="M3.5 17.5c2.5-6 4.5-9 6.5-9 2.5 0-1.5 8 1 8s3.5-7 6.5-7c1.5 0 2.5 1 3 2.5"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="line" aria-label="Line" data-tip="直线 · Line"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="arrow" aria-label="Arrow" data-tip="箭头 · Arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="circle" aria-label="Circle" data-tip="圆形 · Circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="rect" aria-label="Rectangle" data-tip="方形 · Rectangle"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="1.5"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="heart" aria-label="Heart Stamp" data-tip="爱心印章 · Heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.8-9.2A5.1 5.1 0 0 1 12 6a5.1 5.1 0 0 1 8.8 4.8C19 15.6 12 20 12 20z"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="star" aria-label="Star Stamp" data-tip="星星印章 · Star"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg></button>
+        <button type="button" class="draw-tool-btn" data-tool="eraser" aria-label="Eraser" data-tip="橡皮擦 · Eraser"><svg viewBox="0 0 24 24"><path d="M8.5 19.5l-4-4a1.8 1.8 0 0 1 0-2.5L13 4.5a1.8 1.8 0 0 1 2.5 0l4 4a1.8 1.8 0 0 1 0 2.5L11.5 19.5z"/><path d="M8.5 19.5H20"/><path d="M9 8.5l6.5 6.5"/></svg></button>
+        <span class="draw-pad-sep"></span>
+        <button type="button" class="draw-tool-btn draw-size-btn" data-size="1" aria-label="Thin Brush" data-tip="细笔 · Thin"><span class="draw-size-dot" style="width:5px;height:5px"></span></button>
+        <button type="button" class="draw-tool-btn draw-size-btn active" data-size="2" aria-label="Medium Brush" data-tip="中笔 · Medium"><span class="draw-size-dot" style="width:9px;height:9px"></span></button>
+        <button type="button" class="draw-tool-btn draw-size-btn" data-size="3" aria-label="Thick Brush" data-tip="粗笔 · Thick"><span class="draw-size-dot" style="width:13px;height:13px"></span></button>
+        <button type="button" class="draw-tool-btn" id="drawFillBtn" aria-label="Fill Shapes" data-tip="实心填充 · Fill"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity="0.35"/></svg></button>
+        <span class="draw-pad-sep"></span>
+        <button type="button" class="draw-tool-btn" id="drawUndoBtn" aria-label="Undo" data-tip="撤销 · Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg></button>
+        <button type="button" class="draw-tool-btn" id="drawClearBtn" aria-label="Clear" data-tip="清空 · Clear"><svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/></svg></button>
+      </div>
+      <div class="draw-pad-stage" id="drawPadStage">
+        <canvas id="drawPadCanvas"></canvas>
+      </div>
+      <div class="draw-pad-footer">
+        <button type="button" class="draw-tool-btn" id="drawCloseBtn" aria-label="Close" data-tip="关闭 · Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <button type="button" id="drawAssembleBtn" aria-label="Create">Create</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom Floating Pure-Icon Spatial Dock -->
   <nav id="spatialControlDock" aria-label="Spatial Modes & Character Controls">
     <div class="dock-group" role="tablist" aria-label="Modes">
@@ -1806,8 +2014,11 @@
       <button type="button" class="spatial-mode-btn" data-mode="vortex" aria-label="Orbit">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-24 12 12)"/></svg>
       </button>
-      <button type="button" class="spatial-mode-btn" data-mode="letters" aria-label="Frog Letters">
+      <button type="button" class="spatial-mode-btn" data-mode="letters" aria-label="Frog Letters" data-tip="奶蛙字母 · Letters">
         <svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16"/><path d="M7.9 13.5h8.2"/></svg>
+      </button>
+      <button type="button" class="spatial-mode-btn" data-mode="drawing" aria-label="Frog Drawing" data-tip="奶蛙涂鸦 · Draw">
+        <svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M13.8 6.8l3.4 3.4"/></svg>
       </button>
     </div>
 
@@ -3836,7 +4047,7 @@
       function triggerMochiDominoWave() {
         SoundEngine.unlockAndEnable();
         pulseAura();
-        if (state.spatialMode === 'letters' && triggerLetterWave()) {
+        if ((state.spatialMode === 'letters' || state.spatialMode === 'drawing') && triggerLetterWave()) {
           triggerIceRipple(0, 0);
           return;
         }
@@ -3880,6 +4091,7 @@
 
         document.body.classList.toggle('gather-active', state.spatialMode === 'tree' && state.gatherActive);
         document.body.classList.toggle('letters-active', state.spatialMode === 'letters');
+        document.body.classList.toggle('drawing-active', state.spatialMode === 'drawing');
         document.getElementById('partyGatherBtn').classList.toggle('active', state.gatherActive);
         document.getElementById('sitPovBtn').classList.toggle('amber-active', state.sitPovActive);
 
@@ -3889,7 +4101,8 @@
       }
 
       function setSpatialMode(mode, silent = false) {
-        const wasLetters = state.spatialMode === 'letters';
+        const prevMode = state.spatialMode;
+        const isFormation = (md) => md === 'letters' || md === 'drawing';
         state.spatialMode = mode;
         if (mode !== 'tree') {
           state.gatherActive = false;
@@ -3898,8 +4111,9 @@
         if (mode !== 'nebula') {
           state.focusedPhotoCard = null;
         }
-        if (mode === 'letters' && !wasLetters) enterLetterMode();
-        else if (mode !== 'letters' && wasLetters) exitLetterMode();
+        if (mode === 'letters' && prevMode !== 'letters') enterLetterMode();
+        else if (mode === 'drawing' && prevMode !== 'drawing') enterDrawingMode();
+        else if (!isFormation(mode) && isFormation(prevMode)) exitLetterMode();
         if (!silent) {
           SoundEngine.unlockAndEnable();
           SoundEngine.playFoley('reveal');
@@ -3913,7 +4127,7 @@
         SoundEngine.unlockAndEnable();
         pulseAura();
         if (activeFlag && state.spatialMode !== 'tree') {
-          if (state.spatialMode === 'letters') exitLetterMode();
+          if (state.spatialMode === 'letters' || state.spatialMode === 'drawing') exitLetterMode();
           state.spatialMode = 'tree';
         }
         state.gatherActive = Boolean(activeFlag);
@@ -4093,6 +4307,9 @@
         return best;
       }
 
+      // Share of the screen width the words or drawing may use
+      function formationFitW() { return camera.aspect < 0.85 ? 0.9 : 0.74; }
+
       // Turn text into one target spot per frog (positions are in tree space; +Z faces the camera)
       function buildLetterSlots(text) {
         if (!text) return { text: '', slots: [], scale: 1 };
@@ -4101,7 +4318,7 @@
         const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
         const visW = visH * camera.aspect;
         // Leave room for the side docks and for the sway bringing one end of the words closer
-        const layout = chooseLetterLayout(text, visW * (camera.aspect < 0.85 ? 0.9 : 0.74), visH * 0.6);
+        const layout = chooseLetterLayout(text, visW * formationFitW(), visH * 0.6);
         const pitch = layout.pitch;
         const scale = pitch * LETTER_FROG_SCALE;
         const topY = LETTER_CENTER_Y + (layout.rows * pitch) / 2;
@@ -4211,7 +4428,12 @@
           built = buildLetterSlots(text);
         }
         state.letterText = built.text;
+        assignFrogsToSlots(built, opts);
+        return built.text;
+      }
 
+      // Send frogs to a set of target spots: tree frogs first, then extras from the lake as needed
+      function assignFrogsToSlots(built, opts = {}) {
         const slots = built.slots.slice().sort((a, b) => a.order - b.order);
         const N = slots.length;
         slots.forEach((s, k) => { s.rank = N > 1 ? k / (N - 1) : 0; });
@@ -4276,7 +4498,6 @@
             assign(m, slot);
           });
         }
-        return built.text;
       }
 
       function enterLetterMode() {
@@ -4344,7 +4565,406 @@
         clearTimeout(letterRelayoutTimer);
         letterRelayoutTimer = setTimeout(() => {
           if (state.spatialMode === 'letters' && state.letterText) applyLetterText(state.letterText, { quick: true });
+          else if (state.spatialMode === 'drawing' && drawState.assembled) assignFrogsToSlots(buildDrawingSlots(drawState.assembled), { quick: true });
         }, 260);
+      }
+
+      // =========================================================================
+      // 9c. Frog Drawing Pad: scribble or drop shapes, press Assemble, and the frogs
+      //     rebuild the drawing in 3D with the same 2-layer thickness as the letters
+      // =========================================================================
+      const DRAW_PAD_W = 800;
+      const DRAW_PAD_H = 520;
+      const DRAW_CELL_BUDGET = 330;                 // most frog spots per layer (x2 layers = frogs)
+      const DRAW_MAX_GRID = 40;                     // finest grid across the drawing's longer side
+      const DRAW_MIN_GRID = 10;
+      const DRAW_PAD_WIDTHS = [0, 7, 13, 20];       // thin / medium / thick, as drawn on the pad
+      const DRAW_CELL_WIDTHS = [0, 1.0, 1.4, 2.1];  // the same brushes measured in frogs
+      const DRAW_INK = '#f8ce46';
+
+      const drawState = { shapes: [], tool: 'pen', size: 2, fill: false, active: null, assembled: null, pendingBuilt: null };
+      const drawPadModal = document.getElementById('drawPadModal');
+      const drawPadPanel = drawPadModal.querySelector('.draw-pad-panel');
+      const drawPadStage = document.getElementById('drawPadStage');
+      const drawPadCanvas = document.getElementById('drawPadCanvas');
+      const drawPadCtx = drawPadCanvas.getContext('2d');
+      const drawAssembleBtn = document.getElementById('drawAssembleBtn');
+      let drawPadScale = 1;
+      let drawPadPointer = null;
+
+      function traceHeartPath(ctx, x, y, w, h) {
+        for (let k = 0; k <= 72; k++) {
+          const t = (k / 72) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          const px = x + ((hx + 16) / 32) * w;
+          const py = y + ((12 - hy) / 29) * h;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function traceStarPath(ctx, x, y, w, h) {
+        const cx = x + w / 2;
+        const cy = y + h * 0.53;
+        for (let k = 0; k <= 10; k++) {
+          const r = k % 2 === 0 ? 0.5 : 0.2;
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          const px = cx + Math.cos(a) * r * w;
+          const py = cy + Math.sin(a) * r * h * 1.06;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      // Paint shapes onto a 2D context; widthOf(size) gives the stroke width in that context's units
+      function paintDrawShapes(ctx, shapes, widthOf, color) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        shapes.forEach((s) => {
+          if (!s) return;
+          const w = widthOf(s.size);
+          ctx.globalCompositeOperation = s.type === 'eraser' ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = w;
+          ctx.beginPath();
+          if (s.pts) {
+            if (s.pts.length === 1) {
+              ctx.arc(s.pts[0][0], s.pts[0][1], w / 2, 0, Math.PI * 2);
+              ctx.fill();
+              return;
+            }
+            ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+            for (let k = 1; k < s.pts.length; k++) ctx.lineTo(s.pts[k][0], s.pts[k][1]);
+            ctx.stroke();
+            return;
+          }
+          if (s.type === 'line' || s.type === 'arrow') {
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+            if (s.type === 'arrow') {
+              const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+              const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+              const head = Math.min(len * 0.45, Math.max(w * 3.2, len * 0.28));
+              [-1, 1].forEach((side) => {
+                ctx.moveTo(s.x2, s.y2);
+                ctx.lineTo(s.x2 - Math.cos(ang + side * 0.5) * head, s.y2 - Math.sin(ang + side * 0.5) * head);
+              });
+            }
+            ctx.stroke();
+            return;
+          }
+          const x = Math.min(s.x1, s.x2);
+          const y = Math.min(s.y1, s.y2);
+          const bw = Math.abs(s.x2 - s.x1);
+          const bh = Math.abs(s.y2 - s.y1);
+          if (s.type === 'circle') ctx.ellipse(x + bw / 2, y + bh / 2, Math.max(0.5, bw / 2), Math.max(0.5, bh / 2), 0, 0, Math.PI * 2);
+          else if (s.type === 'rect') ctx.rect(x, y, bw, bh);
+          else if (s.type === 'heart') traceHeartPath(ctx, x, y, bw, bh);
+          else if (s.type === 'star') traceStarPath(ctx, x, y, bw, bh);
+          if (s.fill) ctx.fill();
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      // Size the pad to the biggest 800x520 box that fits the window
+      function fitDrawPad() {
+        const toolbarH = drawPadPanel.querySelector('.draw-pad-toolbar').offsetHeight;
+        const footerH = drawPadPanel.querySelector('.draw-pad-footer').offsetHeight;
+        const innerW = drawPadPanel.clientWidth - 24;
+        const availH = window.innerHeight - 36 - 24 - 20 - toolbarH - footerH;
+        const fit = Math.max(0.2, Math.min(innerW / DRAW_PAD_W, availH / DRAW_PAD_H));
+        const w = Math.floor(DRAW_PAD_W * fit);
+        const h = Math.floor(DRAW_PAD_H * fit);
+        drawPadStage.style.width = w + 'px';
+        drawPadStage.style.height = h + 'px';
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        drawPadCanvas.width = Math.round(w * dpr);
+        drawPadCanvas.height = Math.round(h * dpr);
+        drawPadScale = w / DRAW_PAD_W;
+      }
+
+      function renderDrawPad() {
+        const dpr = drawPadCanvas.width / Math.max(1, drawPadScale * DRAW_PAD_W);
+        drawPadCtx.setTransform(1, 0, 0, 1, 0, 0);
+        drawPadCtx.clearRect(0, 0, drawPadCanvas.width, drawPadCanvas.height);
+        drawPadCtx.setTransform(drawPadScale * dpr, 0, 0, drawPadScale * dpr, 0, 0);
+        const list = drawState.active ? drawState.shapes.concat([drawState.active]) : drawState.shapes;
+        paintDrawShapes(drawPadCtx, list, (size) => DRAW_PAD_WIDTHS[size] || 13, DRAW_INK);
+        drawAssembleBtn.disabled = !drawState.shapes.some((s) => s.type !== 'eraser');
+      }
+
+      function padPoint(e) {
+        const r = drawPadCanvas.getBoundingClientRect();
+        return [
+          clamp(((e.clientX - r.left) / Math.max(1, r.width)) * DRAW_PAD_W, -10, DRAW_PAD_W + 10),
+          clamp(((e.clientY - r.top) / Math.max(1, r.height)) * DRAW_PAD_H, -10, DRAW_PAD_H + 10)
+        ];
+      }
+
+      drawPadCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (drawPadPointer !== null) return;
+        drawPadPointer = e.pointerId;
+        try { drawPadCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const [x, y] = padPoint(e);
+        const t = drawState.tool;
+        drawState.active = (t === 'pen' || t === 'eraser')
+          ? { type: t, size: drawState.size, pts: [[x, y]] }
+          : { type: t, size: drawState.size, fill: drawState.fill, x1: x, y1: y, x2: x, y2: y, tap: true };
+        renderDrawPad();
+      });
+
+      drawPadCanvas.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== drawPadPointer || !drawState.active) return;
+        const [x, y] = padPoint(e);
+        const s = drawState.active;
+        if (s.pts) {
+          const last = s.pts[s.pts.length - 1];
+          if (Math.hypot(x - last[0], y - last[1]) >= 2.5) s.pts.push([x, y]);
+        } else {
+          s.x2 = x;
+          s.y2 = y;
+          if (Math.hypot(x - s.x1, y - s.y1) > 6) s.tap = false;
+          if (e.shiftKey && s.type !== 'line' && s.type !== 'arrow') {
+            const d = Math.max(Math.abs(x - s.x1), Math.abs(y - s.y1));
+            s.x2 = s.x1 + (x >= s.x1 ? d : -d);
+            s.y2 = s.y1 + (y >= s.y1 ? d : -d);
+          }
+        }
+        renderDrawPad();
+      });
+
+      function finishPadStroke(e) {
+        if (e.pointerId !== drawPadPointer) return;
+        drawPadPointer = null;
+        const s = drawState.active;
+        drawState.active = null;
+        if (s) {
+          if (s.pts) {
+            drawState.shapes.push(s);
+          } else if (!s.tap) {
+            delete s.tap;
+            drawState.shapes.push(s);
+          } else if (s.type === 'heart' || s.type === 'star') {
+            // One tap drops a ready-made stamp
+            const w = 150;
+            const h = s.type === 'heart' ? 136 : 146;
+            s.x1 -= w / 2;
+            s.y1 -= h / 2;
+            s.x2 = s.x1 + w;
+            s.y2 = s.y1 + h;
+            delete s.tap;
+            drawState.shapes.push(s);
+          }
+        }
+        renderDrawPad();
+      }
+      drawPadCanvas.addEventListener('pointerup', finishPadStroke);
+      drawPadCanvas.addEventListener('pointercancel', finishPadStroke);
+
+      drawPadModal.querySelectorAll('.draw-tool-btn[data-tool]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          drawState.tool = btn.dataset.tool;
+          drawPadModal.querySelectorAll('.draw-tool-btn[data-tool]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      drawPadModal.querySelectorAll('.draw-size-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          drawState.size = parseInt(btn.dataset.size, 10) || 2;
+          drawPadModal.querySelectorAll('.draw-size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.getElementById('drawFillBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        drawState.fill = !drawState.fill;
+        e.currentTarget.classList.toggle('active', drawState.fill);
+      });
+      document.getElementById('drawUndoBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        drawState.shapes.pop();
+        renderDrawPad();
+      });
+      document.getElementById('drawClearBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        drawState.shapes = [];
+        renderDrawPad();
+      });
+      document.getElementById('drawCloseBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeDrawPad();
+      });
+      drawAssembleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        assembleDrawing();
+      });
+      drawPadModal.addEventListener('pointerdown', (e) => {
+        if (e.target === drawPadModal) closeDrawPad();
+      });
+      // While the pad is open it owns the keyboard: Esc closes, Cmd/Ctrl+Z undoes, Enter assembles
+      window.addEventListener('keydown', (e) => {
+        if (!drawPadModal.classList.contains('open')) return;
+        e.stopPropagation();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDrawPad();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          drawState.shapes.pop();
+          renderDrawPad();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          assembleDrawing();
+        }
+      }, true);
+      window.addEventListener('resize', () => {
+        if (drawPadModal.classList.contains('open')) {
+          fitDrawPad();
+          renderDrawPad();
+        }
+      });
+
+      function openDrawPad() {
+        wakeUI();
+        SoundEngine.unlockAndEnable();
+        SoundEngine.playFoley('click');
+        drawPadModal.classList.add('open');
+        document.body.classList.add('drawpad-open');
+        fitDrawPad();
+        renderDrawPad();
+      }
+
+      function closeDrawPad() {
+        drawPadModal.classList.remove('open');
+        document.body.classList.remove('drawpad-open');
+        drawState.active = null;
+        drawPadPointer = null;
+      }
+
+      // Rasterize the drawing onto a coarse grid (one cell = one frog spot), then lay it out like the letters
+      function buildDrawingSlots(shapes) {
+        const ink = shapes.filter((s) => s.type !== 'eraser');
+        if (!ink.length) return { slots: [], scale: 1 };
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        const grow = (x, y) => {
+          minX = Math.min(minX, x);
+          minY = Math.min(minY, y);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        };
+        ink.forEach((s) => {
+          if (s.pts) s.pts.forEach((p) => grow(p[0], p[1]));
+          else {
+            grow(s.x1, s.y1);
+            grow(s.x2, s.y2);
+          }
+        });
+        const spanX = Math.max(1, maxX - minX);
+        const spanY = Math.max(1, maxY - minY);
+        const span = Math.max(spanX, spanY, 40);
+        const raster = document.createElement('canvas');
+        const rctx = raster.getContext('2d', { willReadFrequently: true });
+        const margin = 3;
+        let grid = DRAW_MAX_GRID;
+        let cells = [];
+        // Shrink the grid until the frog count fits the budget (big filled shapes get chunkier frogs)
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const cell = span / grid;
+          const cols = Math.ceil(spanX / cell) + margin * 2 + 1;
+          const rows = Math.ceil(spanY / cell) + margin * 2 + 1;
+          raster.width = cols;
+          raster.height = rows;
+          rctx.setTransform(1, 0, 0, 1, 0, 0);
+          rctx.clearRect(0, 0, cols, rows);
+          rctx.setTransform(1 / cell, 0, 0, 1 / cell, margin + 0.5 - minX / cell, margin + 0.5 - minY / cell);
+          paintDrawShapes(rctx, shapes, (size) => (DRAW_CELL_WIDTHS[size] || 1.9) * cell, '#000');
+          const data = rctx.getImageData(0, 0, cols, rows).data;
+          cells = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (data[(r * cols + c) * 4 + 3] > 115) cells.push([c, r]);
+            }
+          }
+          if (cells.length <= DRAW_CELL_BUDGET || grid <= DRAW_MIN_GRID) break;
+          grid = Math.max(DRAW_MIN_GRID, Math.floor(grid * Math.sqrt(DRAW_CELL_BUDGET / cells.length) * 0.97));
+        }
+        if (!cells.length) return { slots: [], scale: 1 };
+        let c0 = Infinity;
+        let c1 = -Infinity;
+        let r0 = Infinity;
+        let r1 = -Infinity;
+        cells.forEach(([c, r]) => {
+          c0 = Math.min(c0, c);
+          c1 = Math.max(c1, c);
+          r0 = Math.min(r0, r);
+          r1 = Math.max(r1, r);
+        });
+        const gw = c1 - c0 + 1;
+        const gh = r1 - r0 + 1;
+        const lens = CAMERA_LENSES[state.lensIdx] || CAMERA_LENSES[0];
+        const dist = lens.dist + (camera.aspect < 0.85 ? 2.4 : 0);
+        const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+        const visW = visH * camera.aspect;
+        const pitch = Math.min((visW * formationFitW()) / gw, (visH * 0.62) / gh, LETTER_PITCH_MAX);
+        const scale = pitch * LETTER_FROG_SCALE;
+        const anchorLift = 0.36 * scale;
+        const rowStep = Math.min(0.045, 0.3 / gh); // lower frogs a hair in front, bounded for tall drawings
+        const slots = [];
+        cells.forEach(([c, r]) => {
+          const x = (c - c0 - (gw - 1) / 2) * pitch;
+          const y = LETTER_CENTER_Y + ((gh - 1) / 2 - (r - r0)) * pitch + anchorLift;
+          const zNudge = ((r - r0) * rowStep + (c % 2) * 0.02) * pitch;
+          for (let d = 0; d < LETTER_DEPTH; d++) {
+            slots.push({
+              pos: new THREE.Vector3(x, y, (d - (LETTER_DEPTH - 1) / 2) * pitch * LETTER_LAYER_GAP + zNudge),
+              shade: LETTER_DEPTH > 1 ? ((LETTER_DEPTH - 1 - d) / (LETTER_DEPTH - 1)) * LETTER_BACK_SHADE : 0,
+              order: (c - c0) * 10 + (r - r0) * 0.01 + d * 0.001
+            });
+          }
+        });
+        return { slots, scale };
+      }
+
+      function assembleDrawing() {
+        const built = buildDrawingSlots(drawState.shapes);
+        if (!built.slots.length) return;
+        drawState.assembled = JSON.parse(JSON.stringify(drawState.shapes));
+        closeDrawPad();
+        SoundEngine.unlockAndEnable();
+        if (state.spatialMode !== 'drawing') {
+          drawState.pendingBuilt = built;
+          setSpatialMode('drawing');
+        } else {
+          assignFrogsToSlots(built);
+          SoundEngine.playFoley('reveal');
+        }
+      }
+
+      function enterDrawingMode() {
+        const built = drawState.pendingBuilt || (drawState.assembled ? buildDrawingSlots(drawState.assembled) : null);
+        drawState.pendingBuilt = null;
+        if (built && built.slots.length) assignFrogsToSlots(built);
+        clearTimeout(letterCelebrateTimer);
+        letterCelebrateTimer = setTimeout(() => {
+          if (state.spatialMode !== 'drawing' || typeof window.confetti !== 'function') return;
+          window.confetti({
+            particleCount: 70,
+            spread: 90,
+            startVelocity: 32,
+            colors: ['#f8ce46', '#ec9e38', '#fff3c4', '#65c47b'],
+            origin: { y: 0.62 }
+          });
+        }, 2600);
       }
 
       // =========================================================================
@@ -4409,6 +5029,10 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           wakeUI();
+          if (btn.dataset.mode === 'drawing') {
+            openDrawPad();
+            return;
+          }
           setSpatialMode(btn.dataset.mode || 'tree');
           if (btn.dataset.mode === 'letters') focusLetterInputSoon();
         });
@@ -4505,7 +5129,7 @@
           state.lensIdx = parseInt(btn.dataset.lens || '0', 10) || 0;
           state.sitPovActive = false;
           document.querySelectorAll('.cam-lens-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          if (state.spatialMode === 'letters') scheduleLetterRelayout();
+          if (state.spatialMode === 'letters' || state.spatialMode === 'drawing') scheduleLetterRelayout();
           syncNavigationUI();
         });
       });
@@ -5563,6 +6187,7 @@
         if (e.key === '1') setSpatialMode('tree');
         else if (e.key === '2') setSpatialMode('heart');
         else if (e.key === '3') setSpatialMode('letters');
+        else if (e.key === '4') openDrawPad();
       });
 
       // =========================================================================
@@ -5579,7 +6204,7 @@
         foliageUniforms.uPixelRatio.value = dpr;
         overlayCanvas.width = Math.round(w * dpr);
         overlayCanvas.height = Math.round(h * dpr);
-        if (state.spatialMode === 'letters') scheduleLetterRelayout();
+        if (state.spatialMode === 'letters' || state.spatialMode === 'drawing') scheduleLetterRelayout();
       }
       handleResize();
       window.addEventListener('resize', handleResize);
@@ -5673,7 +6298,7 @@
         state.scatterBlend = lerp(state.scatterBlend, state.spatialMode === 'scatter' ? 1 : 0, mRate);
         state.nebulaBlend  = lerp(state.nebulaBlend,  state.spatialMode === 'nebula'  ? 1 : 0, mRate);
         state.vortexBlend  = lerp(state.vortexBlend,  state.spatialMode === 'vortex'  ? 1 : 0, mRate);
-        state.letterBlend  = lerp(state.letterBlend,  state.spatialMode === 'letters' ? 1 : 0, mRate);
+        state.letterBlend  = lerp(state.letterBlend,  (state.spatialMode === 'letters' || state.spatialMode === 'drawing') ? 1 : 0, mRate);
         // Letter mode lays the tree's sparkles flat on the lake (like Mirror Lake) so the words stand alone
         const lakeBlend = Math.max(state.scatterBlend, state.letterBlend);
 
@@ -5733,7 +6358,7 @@
 
         // Tree Orbit & Camera Framing
         if (!state.isDraggingScene && !state.draggedMochi && !state.sitPovActive) {
-          if (state.spatialMode === 'letters') {
+          if (state.spatialMode === 'letters' || state.spatialMode === 'drawing') {
             // Turn the words to face the camera, swaying gently so their 3D thickness shows
             const TAU = Math.PI * 2;
             const frontYaw = Math.round(state.yaw / TAU) * TAU;
