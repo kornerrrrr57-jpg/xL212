@@ -6012,6 +6012,30 @@
         renderer.render(scene, camera);
       }
 
+      // Complete, even heart: space every frog by arc length around the whole heart curve
+      (function fillHeartEvenly() {
+        const N = mochiItems.length;
+        const S = 2400;
+        const pts = [];
+        let total = 0;
+        for (let k = 0; k <= S; k++) {
+          const t = (k / S) * Math.PI * 2;
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          if (k > 0) total += Math.hypot(x - pts[k - 1].x, y - pts[k - 1].y);
+          pts.push({ x, y, len: total });
+        }
+        let j = 0;
+        mochiItems.forEach((m, idx) => {
+          const target = (idx / N) * total;
+          while (j < S - 1 && pts[j + 1].len < target) j++;
+          const a = pts[j];
+          const b = pts[j + 1];
+          const f = b.len > a.len ? (target - a.len) / (b.len - a.len) : 0;
+          m.heartSlot.set((a.x + (b.x - a.x) * f) * 0.195, 4.15 + (a.y + (b.y - a.y) * f) * 0.195, Math.sin(idx * 1.9) * 0.55);
+        });
+      })();
+
       // Share page: open with the frogs already spelling the word
       greetingCardHits.length = 0;
       photoHitMeshes.length = 0;
